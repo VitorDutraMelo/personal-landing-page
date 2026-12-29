@@ -1,0 +1,128 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { primaryLink, visibleProducts, type Product } from '../config/products';
+import { SITE } from '../config/site';
+import { href, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+interface Props { lang: Lang; product: Product }
+const { lang, product: p } = Astro.props;
+const t = ui[lang].product;
+const cta = primaryLink(p);
+const path = `/products/${p.slug}`;
+const links = [...(p.website ? [{ url: p.website, label: { en: t.website, pt: t.website } }] : []), ...(p.extraLinks ?? [])];
+const poster = p.trailer && (await getImage({ src: p.trailer.poster, width: 720, format: 'webp' }));
+const facts = [[t.status, p.statusDetail[lang]], [t.platforms, p.platforms[lang]], [t.languages, p.languages[lang]], ...(p.price ? [[t.price, p.price[lang]]] : [])];
+const schema = {
+  '@type': p.schema.type, name: p.name, description: p.summary[lang], url: SITE.url + href(lang, path), applicationCategory: p.schema.category,
+  image: `${SITE.url}/og/${p.slug}-${lang}.jpg`, inLanguage: ['en-GB', 'pt-BR'], author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+  ...(p.website && { sameAs: p.website[lang] }),
+};
+const widths = { wide: [480, 800, 1200], phone: [280, 540], tall: [480, 800] };
+---
+<Base {lang} {path} title={`${p.name} — ${p.tagline[lang]}`} description={`${p.summary[lang]} ${p.status[lang]}.`} og={p.slug} {schema}>
+  <article>
+    <header class="shell head rise">
+      <Image class="logo" src={p.logo} alt="" width={96} height={96} densities={[1, 2]} loading="eager" />
+      <div>
+        <h1>{p.name}</h1>
+        <p class="lead">{p.tagline[lang]}</p>
+      </div>
+      <div class="cta">
+        {cta && <a class="btn" href={cta.url[lang]} target="_blank" rel="noopener" data-track={`${cta.kind}/${p.slug}/product`}>{cta.label[lang]}<Icon name="arrow" /><span class="sr">({ui[lang].newTab})</span></a>}
+        <p class="soft">{p.status[lang]}</p>
+      </div>
+    </header>
+
+    <div class="shell"><Image class="hero" src={p.hero.src[lang]} alt={p.hero.alt[lang]} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1232px) calc(100vw - 40px), 1120px" loading="eager" fetchpriority="high" quality={74} style={`object-position:${p.hero.position ?? '50% 50%'}`} /></div>
+
+    <div class="shell about">
+      <div class="intro">{p.intro[lang].map((par) => <p>{par}</p>)}</div>
+      <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+
+    <div class="shell"><section class="band">
+      <h2>{t.features}</h2>
+      <ul class="features">{p.features.map((f) => <li><h3>{f.title[lang]}</h3><p>{f.text[lang]}</p></li>)}</ul>
+    </section></div>
+
+    {p.gallery.length > 0 && <div class="shell"><section class="band">
+      <h2>{t.gallery}</h2>
+      <ul class:list={['gallery', p.gallery.every((g) => g.shape === 'phone') && 'phones']}>
+        {p.gallery.map((g) => (
+          <li class={g.shape}><figure>
+            <Image src={g.src[lang]} alt={g.alt[lang]} widths={widths[g.shape]} sizes={g.shape === 'phone' ? '(max-width: 700px) 44vw, 260px' : '(max-width: 700px) calc(100vw - 40px), 740px'} quality={74} />
+            <figcaption>{g.caption[lang]}</figcaption>
+          </figure></li>
+        ))}
+      </ul>
+      <p class="note soft">{p.galleryNote?.[lang]}</p>
+    </section></div>}
+
+    {p.trailer && <div class="shell"><section class="band trailer">
+      <div>
+        <h2>{t.trailer}</h2>
+        <p>{p.trailer.note[lang]}</p>
+        <p><a href={p.trailer.page[lang]} target="_blank" rel="noopener">{t.trailerFallback}<span class="sr"> ({ui[lang].newTab})</span></a></p>
+      </div>
+      <video controls preload="none" playsinline width="720" height="1280" poster={poster!.src} src={p.trailer.src} aria-label={`${t.trailer}: ${p.name}`} data-trailer={p.slug}></video>
+    </section></div>}
+
+    {links.length > 0 && <div class="shell"><section class="band">
+      <h2>{t.links}</h2>
+      <ul class="links">{links.map((l) => <li><a class="more" href={l.url[lang]} target="_blank" rel="noopener" data-track={`official/${p.slug}/${new URL(l.url[lang]).hostname}`}>{l.label[lang]}<Icon name="external" size={18} /><span class="sr">({ui[lang].newTab})</span></a></li>)}</ul>
+    </section></div>}
+
+    <div class="shell"><section class="band">
+      <h2>{t.others}</h2>
+      <div class="cards">{visibleProducts.filter((o) => o.slug !== p.slug).map((o) => <ProductCard product={o} {lang} from="product" />)}</div>
+      <p class="note soft">{p.name} {t.rights}</p>
+    </section></div>
+  </article>
+</Base>
+<style>
+  .head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px 28px; padding-block: clamp(32px, 4.5vw, 60px) clamp(26px, 3.4vw, 40px); }
+  .logo { width: clamp(68px, 8vw, 96px); height: auto; border-radius: 20px; }
+  .head h1 { font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4rem); }
+  .head .lead { margin-top: 6px; }
+  .cta { display: grid; justify-items: center; gap: 8px; }
+  .cta p { font-size: 1rem; }
+  .hero { width: 100%; aspect-ratio: 1120 / 500; object-fit: cover; border-radius: var(--radius); }
+  .about { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 6vw, 84px); padding-block: clamp(40px, 6vw, 76px); }
+  .intro { display: grid; gap: 1em; align-content: start; font-size: clamp(1.2rem, 1.1rem + .5vw, 1.45rem); line-height: 1.5; text-wrap: pretty; }
+  dl > div { padding-block: 13px; border-top: 1px solid var(--line); }
+  dl > div:last-child { border-bottom: 1px solid var(--line); }
+  dt { font-weight: 650; }
+  dd { color: var(--soft); }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 30px clamp(24px, 4vw, 52px); }
+  .features p { margin-top: 5px; color: var(--soft); }
+  .gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 20px; }
+  .gallery li { grid-column: span 3; }
+  .gallery li.wide:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .gallery img { width: 100%; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line); }
+  .gallery .wide img { aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 30%; }
+  .gallery .tall img { aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 45%; }
+  .phones { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .phones li { grid-column: auto; }
+  figcaption { margin-top: 9px; font-style: italic; }
+  .note { margin-top: 26px; font-size: 1rem; }
+  .trailer { display: grid; grid-template-columns: 1fr minmax(0, 340px); gap: 28px clamp(28px, 8vw, 110px); align-items: center; }
+  .trailer p { margin-top: 14px; }
+  .trailer video { margin-top: 0 !important; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: var(--radius); background: var(--ink); object-fit: cover; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 36px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 20px; }
+  @media (max-width: 860px) {
+    .head { grid-template-columns: auto 1fr; }
+    .cta { grid-column: 1 / -1; justify-items: start; }
+  }
+  @media (max-width: 760px) {
+    .hero { aspect-ratio: 4 / 3; }
+    .about, .trailer { grid-template-columns: 1fr; }
+    .gallery:not(.phones) { grid-template-columns: 1fr; }
+    .gallery:not(.phones) li, .gallery li.wide:first-child:nth-last-child(odd) { grid-column: auto; }
+    .phones { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+</style>

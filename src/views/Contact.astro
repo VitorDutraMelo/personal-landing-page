@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, SOCIALS } from '../config/site';
+import type { Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].contact;
+---
+<Base {lang} path="/contact" title={t.title} description={t.description}>
+  <div class="shell page">
+    <div class="rise">
+      <h1>{t.h1}<span class="dot">.</span></h1>
+      <p class="lead">{t.lead}</p>
+      <a class="btn" href={SITE.whatsapp} target="_blank" rel="noopener" data-track="contact/whatsapp">{t.whatsapp}<Icon name="arrow" /><span class="sr">({ui[lang].newTab})</span></a>
+    </div>
+    <section aria-label={t.elsewhere}>
+      <ul>{SOCIALS.map((s) => (
+        <li><a href={s.url} target="_blank" rel="noopener" data-track={`social/${s.icon}/contact`}><Icon name={s.icon} size={24} /><span>{s.name}<span class="sr"> ({ui[lang].newTab})</span></span><Icon name="arrow" class="go" /></a></li>
+      ))}</ul>
+    </section>
+  </div>
+</Base>
+<style>
+  .page { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px clamp(32px, 8vw, 110px); align-items: center; padding-block: clamp(44px, 9vw, 130px); }
+  .lead { margin-block: 20px 30px; }
+  li { border-top: 1px solid var(--grey); }
+  li:last-child { border-bottom: 1px solid var(--grey); }
+  li a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; min-height: 72px; font: 700 1.35rem/1.2 var(--display); text-decoration: none; }
+  li a:hover { color: var(--green); }
+  li :global(.go) { color: var(--green); }
+  @media (max-width: 760px) { .page { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import FeaturedBanner from '../components/FeaturedBanner.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { featured, others } from '../config/products';
+import { SITE, SOCIALS } from '../config/site';
+import type { Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].home;
+const schema = { '@type': 'Person', name: SITE.name, url: SITE.url, jobTitle: ui[lang].portfolio.h1, address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' }, sameAs: SOCIALS.map((s) => s.url) };
+---
+<Base {lang} path="/" title={t.title} description={t.description} {schema}>
+  <!-- The previous site was a single page: keep its section addresses working. -->
+  <script is:inline slot="head">
+    (function () {
+      var to = { '#projetos': 'portfolio#projects', '#sobre': 'about', '#servicos': 'portfolio#services', '#blog': 'portfolio#notes', '#contato': 'contact' }[location.hash];
+      if (to) location.replace((location.pathname.indexOf('/pt') === 0 ? '/pt/' : '/') + to);
+    })();
+  </script>
+  <div class="shell">
+    <div class="intro rise">
+      <h1>{t.h1}<span class="dot">.</span></h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+    <section id="products" aria-label={ui[lang].nav.products}>
+      <FeaturedBanner product={featured} {lang} from="home" />
+      <div class="grid">
+        {others.map((p) => <ProductCard product={p} {lang} from="home" />)}
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .intro { text-align: center; padding-block: clamp(36px, 4.6vw, 60px) clamp(28px, 3.4vw, 42px); }
+  .intro .lead { margin-top: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 20px; margin-block: 24px clamp(32px, 4vw, 48px); }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>

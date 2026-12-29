@@ -1,0 +1,6 @@
+---
+import Links from '../../views/Links.astro';
+import { langPaths } from '../../i18n';
+export const getStaticPaths = langPaths;
+---
+<Links lang={Astro.props.lang} />

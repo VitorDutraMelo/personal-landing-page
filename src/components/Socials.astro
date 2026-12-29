@@ -1,0 +1,18 @@
+---
+import { SOCIALS } from '../config/site';
+import type { Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; from: string }
+const { lang, from } = Astro.props;
+---
+<ul aria-label={ui[lang].social}>
+  {SOCIALS.map((s) => (
+    <li><a href={s.url} target="_blank" rel="noopener" aria-label={`${s.name} (${ui[lang].newTab})`} data-track={`social/${s.icon}/${from}`}><Icon name={s.icon} size={22} /></a></li>
+  ))}
+</ul>
+<style>
+  ul { display: flex; gap: 6px; }
+  a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; transition: color .2s; }
+  a:hover { color: var(--green); }
+</style>

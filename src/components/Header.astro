@@ -1,0 +1,61 @@
+---
+import { href, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+import Icon from './Icon.astro';
+import LangSwitch from './LangSwitch.astro';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = ui[lang].nav;
+const items = [
+  { to: '/#products', label: t.products, on: path.startsWith('/products/') },
+  { to: '/about', label: t.about, on: path === '/about' },
+  { to: '/portfolio', label: t.portfolio, on: path === '/portfolio' },
+  { to: '/contact', label: t.contact, on: path === '/contact' },
+];
+---
+<header class="shell">
+  <div class="bar">
+    <a class="brand" href={href(lang, '/')} aria-label={t.home}>vitor melo<span class="dot">.</span></a>
+    <nav class="wide" aria-label={t.label}>
+      {items.map((i) => <a href={href(lang, i.to)} aria-current={i.on ? 'page' : undefined}>{i.label}</a>)}
+    </nav>
+    <LangSwitch {lang} {path} />
+    <details class="narrow">
+      <summary aria-label={t.menu}><Icon name="menu" size={26} /></summary>
+      <nav aria-label={t.label}>
+        {items.map((i) => <a href={href(lang, i.to)} aria-current={i.on ? 'page' : undefined}>{i.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('details.narrow');
+  if (menu) {
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; });
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+  }
+</script>
+<style>
+  .bar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 84px; border-bottom: 1px solid var(--grey); }
+  .brand { font: 700 1.75rem/1 var(--display); letter-spacing: -.02em; text-decoration: none; justify-self: start; padding-block: 10px; white-space: nowrap; }
+  .wide { display: flex; gap: clamp(20px, 3vw, 38px); }
+  .wide a { display: grid; align-items: center; min-height: 44px; font-weight: 550; text-decoration: none; }
+  .wide a:hover, .wide a[aria-current] { text-decoration: underline; text-decoration-color: var(--green); text-decoration-thickness: 2px; text-underline-offset: .4em; }
+  .bar > :global(.lang) { justify-self: end; margin-right: -8px; }
+  .narrow { display: none; }
+  @media (max-width: 760px) {
+    .bar { grid-template-columns: 1fr auto auto; min-height: 68px; column-gap: 6px; }
+    .brand { font-size: 1.5rem; }
+    .wide { display: none; }
+    .narrow { display: block; margin-right: -9px; }
+    summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    .narrow nav { position: absolute; z-index: 5; inset: 100% 0 auto; display: grid; padding: 8px 20px 14px; background: var(--card); border: 1px solid var(--grey); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 24px 40px -20px #15171940; }
+    .narrow nav a { padding-block: 13px; font: 700 1.35rem/1.2 var(--display); text-decoration: none; }
+    .narrow nav a + a { border-top: 1px solid var(--line); }
+    .narrow nav a[aria-current] { color: var(--green); }
+  }
+</style>

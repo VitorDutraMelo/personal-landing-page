@@ -1,0 +1,8 @@
+---
+import Product from '../../../views/Product.astro';
+import { visibleProducts } from '../../../config/products';
+import { langPaths } from '../../../i18n';
+export const getStaticPaths = () =>
+  langPaths().flatMap(({ params, props }) => visibleProducts.map((product) => ({ params: { ...params, slug: product.slug }, props: { ...props, product } })));
+---
+<Product lang={Astro.props.lang} product={Astro.props.product} />

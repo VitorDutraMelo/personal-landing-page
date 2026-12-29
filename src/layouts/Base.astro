@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import displayFont from '../assets/fonts/vm-display.woff2?url';
+import textFont from '../assets/fonts/vm-text.woff2?url';
+import { GOATCOUNTER_CODE, SITE } from '../config/site';
+import { href, other, HTML_LANG, LANGS, OG_LOCALE, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  lang: Lang;
+  /** Language-neutral path, e.g. "/products/london-quest". */
+  path: string;
+  title: string;
+  description: string;
+  /** File name in public/og, without language or extension. */
+  og?: string;
+  schema?: object;
+  chrome?: boolean;
+  noindex?: boolean;
+}
+const { lang, path, title, description, og = 'home', schema, chrome = true, noindex = false } = Astro.props;
+const abs = (l: Lang) => SITE.url + href(l, path);
+const image = `${SITE.url}/og/${og}-${lang}.jpg`;
+---
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!noindex && (
+      <script is:inline define:vars={{ lang, alt: href(other(lang), path) }}>
+        // A saved choice always wins. Without one, Portuguese browsers arriving on an English page get Portuguese.
+        try {
+          var internal = document.referrer.indexOf(location.origin + '/') === 0;
+          var saved = localStorage.getItem('vm-lang');
+          var want = saved || (lang === 'en' && /^pt\b/i.test(navigator.language) ? 'pt' : lang);
+          if (!internal && want !== lang && (want === 'en' || want === 'pt')) location.replace(alt + location.search + location.hash);
+        } catch (e) {}
+      </script>
+    )}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <Fragment>
+        <link rel="canonical" href={abs(lang)} />
+        {LANGS.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={abs(l)} />)}
+        <link rel="alternate" hreflang="x-default" href={abs('en')} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={SITE.name} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={abs(lang)} />
+        <meta property="og:locale" content={OG_LOCALE[lang]} />
+        <meta property="og:locale:alternate" content={OG_LOCALE[other(lang)]} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Fragment>
+    )}
+    <meta name="theme-color" content="#f5f3ee" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')} />}
+    <slot name="head" />
+  </head>
+  <body data-goat={GOATCOUNTER_CODE || undefined}>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    {chrome && <Header {lang} {path} />}
+    <main id="main" tabindex="-1"><slot /></main>
+    {chrome && <Footer {lang} {path} />}
+    <script>
+      import '../lib/client';
+    </script>
+  </body>
+</html>
+<style>
+  main:focus { outline: none; }
+</style>

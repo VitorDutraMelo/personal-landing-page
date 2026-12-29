@@ -1,0 +1,28 @@
+---
+import { href, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+import { SITE } from '../config/site';
+import Icon from './Icon.astro';
+import Socials from './Socials.astro';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+---
+<footer class="shell">
+  <div class="row">
+    <p>© {new Date().getFullYear()} {SITE.name}</p>
+    {path !== '/portfolio' && <a class="portfolio" href={href(lang, '/portfolio')} data-track="portfolio/footer"><Icon name="external" size={18} />{ui[lang].professionalPortfolio}</a>}
+    <Socials {lang} from="footer" />
+  </div>
+</footer>
+<style>
+  .row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px 20px; border-top: 1px solid var(--grey); padding-block: 18px 28px; }
+  p { color: var(--soft); font-size: 1rem; }
+  .portfolio { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 550; text-decoration: none; }
+  .portfolio:hover { text-decoration: underline; }
+  .row > :global(ul) { grid-column: 3; justify-self: end; margin-right: -11px; }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr auto; }
+    .portfolio { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+    .row > :global(ul) { grid-column: 2; }
+  }
+</style>

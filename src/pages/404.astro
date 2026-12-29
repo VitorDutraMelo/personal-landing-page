@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui } from '../i18n/ui';
+---
+<Base lang="en" path="/" title={ui.en.notFound.title} description={ui.en.notFound.text} noindex>
+  <script is:inline slot="head">
+    // GitHub Pages has no redirects: "/links/" goes to "/links", and the product list lives on the home page.
+    (function () {
+      var p = location.pathname, clean = p.replace(/\/+$/, '');
+      if (/^(\/pt)?\/products\/?$/.test(p)) return location.replace(clean.replace('/products', '/#products'));
+      if (p !== '/' && p !== clean && clean !== '/pt' && clean) location.replace(clean + location.search + location.hash);
+    })();
+  </script>
+  <div class="shell">
+    {(['en', 'pt'] as const).map((l) => (
+      <section lang={l === 'pt' ? 'pt-BR' : undefined}>
+        {l === 'en' ? <h1>{ui.en.notFound.h1}</h1> : <h2>{ui.pt.notFound.h1}</h2>}
+        <p>{ui[l].notFound.text}</p>
+        <a class="more" href={l === 'en' ? '/' : '/pt/'}>{ui[l].notFound.home}</a>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .shell { display: grid; gap: 44px; padding-block: clamp(48px, 9vw, 120px); }
+  p { margin-block: 12px 4px; }
+</style>

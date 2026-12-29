@@ -1,4 +1,4 @@
-﻿# Backups
+# Backups
 backup-*/
 *-backup-*/
 
@@ -26,9 +26,13 @@ assets/london/london-footer.png
 assets/Neon Backend Developer Portrait.png
 assets/Vitor Melo_ Código em Neon.png
 assets/WhatsApp Image 2026-11-13 at 11.58.17.jpeg
-assets/cv/
-assets/perfil.jpeg
 
 # Backups locais
 backup-*/
 *-backup-*/
+
+# Build
+dist/
+.astro/
+test-results/
+playwright-report/

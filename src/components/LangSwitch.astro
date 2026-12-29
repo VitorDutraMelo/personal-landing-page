@@ -1,0 +1,24 @@
+---
+import { href, other, HTML_LANG, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const to = other(lang);
+---
+<div class="lang" role="group" aria-label={ui[lang].language}>
+  {(['pt', 'en'] as const).map((code, i) => (
+    <Fragment>
+      {i === 1 && <span aria-hidden="true">/</span>}
+      {code === lang
+        ? <span class="on" aria-current="true">{code.toUpperCase()}</span>
+        : <a href={href(to, path)} hreflang={HTML_LANG[to]} lang={HTML_LANG[to]} data-lang={to} aria-label={`${code.toUpperCase()}, ${ui[lang].switchTo}`}>{code.toUpperCase()}</a>}
+    </Fragment>
+  ))}
+</div>
+<style>
+  .lang { display: flex; align-items: center; gap: 2px; font-weight: 500; }
+  .lang > a, .lang > .on { display: grid; place-items: center; min-width: 36px; min-height: 44px; }
+  .on { color: var(--green); font-weight: 650; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>

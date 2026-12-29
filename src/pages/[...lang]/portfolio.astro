@@ -1,0 +1,6 @@
+---
+import Portfolio from '../../views/Portfolio.astro';
+import { langPaths } from '../../i18n';
+export const getStaticPaths = langPaths;
+---
+<Portfolio lang={Astro.props.lang} />

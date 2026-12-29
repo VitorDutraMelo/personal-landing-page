@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import Socials from '../components/Socials.astro';
+import { featured, others, primaryLink } from '../config/products';
+import { href, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].links;
+const cta = primaryLink(featured);
+const tint: Record<string, string> = { coffee: '#e2d3b9', sprout: '#cbdcbb', piggy: '#f1cfcb', bridge: '#cfd8e6' };
+---
+<Base {lang} path="/links" title={t.title} description={t.description} chrome={false}>
+  <div class="hub">
+    <LangSwitch {lang} path="/links" />
+    <header class="rise">
+      <h1><a href={href(lang, '/')}>Vitor Melo</a></h1>
+      <p class="lead">{t.role}</p>
+    </header>
+    <a class="banner" href={cta ? cta.url[lang] : href(lang, `/products/${featured.slug}`)} {...(cta && { target: '_blank', rel: 'noopener' })} data-track={`${cta?.kind ?? 'product'}/${featured.slug}/links`}>
+      <Image src={featured.hero.src[lang]} alt="" widths={[480, 800, 1120]} sizes="(max-width: 520px) calc(100vw - 36px), 460px" loading="eager" fetchpriority="high" quality={70} style={`object-position:${featured.hero.position ?? '50% 50%'}`} />
+      <span class="copy">
+        <strong>{featured.name}</strong>
+        <em>{featured.tagline[lang]}</em>
+        <span class="act">{cta?.label[lang] ?? ui[lang].discover}<Icon name="arrow" /></span>
+        <small>{featured.status[lang]}</small>
+      </span>
+    </a>
+    <ul class="rows" aria-label={t.products}>
+      {others.map((p) => (
+        <li><a href={href(lang, `/products/${p.slug}`)} data-track={`product/${p.slug}/links`}>
+          <span class="ico" style={`background:${tint[p.icon]}`}><Icon name={p.icon} size={26} /></span>{p.name}<Icon name="arrow" class="go" />
+        </a></li>
+      ))}
+      <li><a href={href(lang, '/portfolio')} data-track="portfolio/links">
+        <span class="ico" style="background:#cfdfd3"><Icon name="external" size={24} /></span>{ui[lang].professionalPortfolio}<Icon name="arrow" class="go" />
+      </a></li>
+    </ul>
+    <footer><Socials {lang} from="links" /></footer>
+  </div>
+</Base>
+<style>
+  .hub { position: relative; max-width: 496px; margin-inline: auto; padding: 60px 18px 28px; }
+  .hub > :global(.lang) { position: absolute; top: 8px; right: 12px; }
+  header { text-align: center; }
+  h1 { font-size: clamp(2.3rem, 10vw, 2.75rem); }
+  h1 a { text-decoration: none; }
+  .lead { margin-top: 4px; font-size: 1.2rem; }
+  .banner { position: relative; display: flex; align-items: end; min-height: 300px; margin-top: 26px; border-radius: var(--radius); overflow: hidden; isolation: isolate; background: #0f1112; color: #fff; text-decoration: none; }
+  .banner img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 82%; object-fit: cover; }
+  .banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0f1112 18%, #0f1112d0 44%, #0b0d0e00 72%); }
+  .copy { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; width: 100%; padding: 18px; }
+  strong { grid-column: 1 / -1; font: 700 2.1rem/1.1 var(--display); letter-spacing: -.015em; }
+  em { grid-column: 1 / -1; font-size: 1.15rem; line-height: 1.35; }
+  .act { display: inline-flex; align-items: center; gap: 10px; justify-self: start; margin-top: 12px; padding: 9px 16px; border-radius: 9px; background: var(--green); font-weight: 550; grid-column: 1 / -1; transition: background-color .2s; }
+  .banner:hover .act { background: #2f7259; }
+  small { grid-column: 1 / -1; margin-top: 9px; font-size: .95rem; }
+  .rows { display: grid; gap: 10px; margin-top: 18px; }
+  .rows a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; min-height: 60px; padding: 7px 16px 7px 9px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-weight: 650; font-size: 1.12rem; text-decoration: none; transition: box-shadow .2s; }
+  .rows a:hover { box-shadow: inset 0 0 0 1px var(--green); }
+  .ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 9px; }
+  .rows :global(.go) { color: var(--green); transition: transform .25s; }
+  .rows a:hover :global(.go) { transform: translateX(3px); }
+  footer { display: grid; justify-items: center; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--grey); }
+  footer :global(ul) { gap: 14px; }
+</style>

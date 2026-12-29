@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import type { Product } from '../config/products';
+import { primaryLink } from '../config/products';
+import { href, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+import Icon from './Icon.astro';
+interface Props { product: Product; lang: Lang; from: string }
+const { product: p, lang, from } = Astro.props;
+const cta = primaryLink(p);
+const page = href(lang, `/products/${p.slug}`);
+---
+<article class="banner">
+  <Image src={p.hero.src[lang]} alt={p.hero.alt[lang]} widths={[640, 960, 1280, 1920, 2400]} sizes="(max-width: 1232px) calc(100vw - 40px), 1120px" loading="eager" fetchpriority="high" quality={72} style={`object-position:${p.hero.position ?? '50% 50%'}`} />
+  <div class="copy">
+    <h2><a href={page} data-track={`product/${p.slug}/${from}`}>{p.name}</a></h2>
+    <p class="tag">{p.tagline[lang]}</p>
+    <div class="cta">
+      {cta && <a class="btn" href={cta.url[lang]} target="_blank" rel="noopener" data-track={`${cta.kind}/${p.slug}/${from}`}>{cta.label[lang]}<Icon name="arrow" /><span class="sr">({ui[lang].newTab})</span></a>}
+      <p class="status">{p.status[lang]}</p>
+    </div>
+  </div>
+</article>
+<style>
+  .banner { position: relative; display: grid; align-items: center; min-height: clamp(290px, 29vw, 350px); border-radius: var(--radius); overflow: hidden; background: #0f1112; color: #fff; isolation: isolate; }
+  .banner > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0b0d0ef2 0%, #0b0d0ed0 30%, #0b0d0e00 64%); }
+  .copy { padding: 32px clamp(24px, 4.2vw, 48px); max-width: 560px; }
+  h2 { font-size: clamp(2.4rem, 1.7rem + 2.4vw, 3.5rem); letter-spacing: -.018em; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .tag { margin-top: 6px; font-style: italic; font-size: clamp(1.2rem, 1.1rem + .5vw, 1.55rem); line-height: 1.35; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; }
+  .status { font-size: 1rem; }
+  :focus-visible { outline-color: #fff; }
+  @media (max-width: 960px) { .status { flex-basis: 100%; } }
+  @media (max-width: 640px) {
+    .banner { min-height: 440px; align-items: end; }
+    .banner::before { background: linear-gradient(0deg, #0f1112 27%, #0f1112cc 46%, #0f111200 78%); }
+    .banner > img { height: 74%; }
+    .copy { padding: 24px 22px; }
+    .cta { margin-top: 18px; }
+  }
+</style>

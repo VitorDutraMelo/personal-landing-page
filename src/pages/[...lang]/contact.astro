@@ -1,0 +1,6 @@
+---
+import Contact from '../../views/Contact.astro';
+import { langPaths } from '../../i18n';
+export const getStaticPaths = langPaths;
+---
+<Contact lang={Astro.props.lang} />

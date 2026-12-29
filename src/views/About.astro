@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/about/portrait.jpeg';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { journey } from '../config/portfolio';
+import { href, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].about;
+---
+<Base {lang} path="/about" title={t.title} description={t.description}>
+  <div class="shell">
+    <div class="top">
+      <div class="rise">
+        <h1>{t.h1}<span class="dot">.</span></h1>
+        <p class="lead">{t.lead}</p>
+        <p class="body">{t.body}</p>
+        <a class="more" href={href(lang, '/portfolio')} data-track="portfolio/about">{t.cta}<Icon name="arrow" /></a>
+      </div>
+      <Image src={portrait} alt={t.photoAlt} widths={[400, 640, 949]} sizes="(max-width: 760px) calc(100vw - 40px), 400px" loading="eager" fetchpriority="high" quality={76} />
+    </div>
+    <section class="band">
+      <h2>{t.journey}</h2>
+      <ol>{journey.map((j) => <li><h3>{j.title[lang]}</h3><p>{j.text[lang]}</p></li>)}</ol>
+    </section>
+  </div>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1fr minmax(0, 400px); gap: clamp(32px, 7vw, 100px); align-items: center; padding-block: clamp(36px, 5vw, 68px); }
+  .lead { margin-top: 22px; }
+  .body { margin-block: 18px 12px; max-width: 60ch; }
+  .top img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 32%; border-radius: var(--radius); filter: grayscale(1) contrast(1.04); }
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 30px 32px; }
+  li { padding-top: 16px; border-top: 2px solid var(--green); }
+  li p { margin-top: 8px; color: var(--soft); }
+  @media (max-width: 760px) { .top { grid-template-columns: 1fr; } }
+</style>
